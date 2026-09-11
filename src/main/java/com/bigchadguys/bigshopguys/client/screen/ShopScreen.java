@@ -25,6 +25,14 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
     private static final int TEXT_COLOR = 0x3F3F3F;
 
+    private static final int ART_WIDTH = 320;
+    private static final int ART_HEIGHT = 280;
+    private int artLeft;
+    private int artTop;
+
+    private static final int CONTENT_OFFSET_X = 72;
+    private static final int CONTENT_OFFSET_Y = 11;
+
     private static final int VISIBLE_TRADE_ROWS = 4;
     private static final int TRADE_ROW_HEIGHT = 24;
     private static final int TRADE_START_Y = 62;
@@ -39,8 +47,19 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     private static final int SCROLLBAR_HEIGHT = 88;
     private static final int SCROLLBAR_THUMB_HEIGHT = 16;
 
+    private static final boolean DEBUG_LAYOUT = true;
+
     private int scrollOffset = 0;
     private int hoveredBuyRow = -1;
+
+    @Override
+    protected void init() {
+        super.init();
+        artLeft = (width - ART_WIDTH) / 2;
+        artTop = (height - ART_HEIGHT) / 2;
+        leftPos = artLeft + CONTENT_OFFSET_X;
+        topPos = artTop + CONTENT_OFFSET_Y;
+    }
 
     public ShopScreen(ShopMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -664,6 +683,69 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         );
     }
 
+    private void renderDebugLayout(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!DEBUG_LAYOUT) {
+            return;
+        }
+
+        int guiMouseX = mouseX - leftPos;
+        int guiMouseY = mouseY - topPos;
+
+        // GUI bounds
+        drawDebugBox(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFFFF0000);
+        // Trade area
+        drawDebugBox(graphics, leftPos, topPos + TRADE_START_Y, imageWidth, VISIBLE_TRADE_ROWS * TRADE_ROW_HEIGHT, 0xFF00FF00);
+        // Trade Rows
+        for (int row = 0; row < VISIBLE_TRADE_ROWS; row++) {
+            int rowY = topPos + TRADE_START_Y + row * TRADE_ROW_HEIGHT;
+
+            drawDebugBox(graphics, leftPos, rowY, imageWidth, TRADE_ROW_HEIGHT, 0xFF00FFFF);
+        };
+        // Scrollbar
+        drawDebugBox(graphics, leftPos + SCROLLBAR_X, topPos + SCROLLBAR_Y, SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT, 0xFFFFFF00);
+
+        graphics.drawString(
+                font, "GUI: " + guiMouseX + ", " + guiMouseY,
+                4,
+                4,
+                0xFFFFFFFF,
+                true);
+    }
+
+    private void drawDebugBox(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(
+                x,
+                y,
+                x + width,
+                y + 1,
+                color
+        );
+
+        graphics.fill(
+                x,
+                y + height - 1,
+                x + width,
+                y + height,
+                color
+        );
+
+        graphics.fill(
+                x,
+                y,
+                x + 1,
+                y + height,
+                color
+        );
+
+        graphics.fill(
+                x + width - 1,
+                y,
+                x + width,
+                y + height,
+                color
+        );
+    }
+
     private ShopTheme getTheme(){
         if (minecraft == null || minecraft.level == null){
             return ShopTheme.defaultTheme();
@@ -687,28 +769,10 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(
-                graphics,
-                mouseX,
-                mouseY,
-                partialTick
-        );
-
-        updateBuyButtonHoverSound(
-                mouseX,
-                mouseY
-        );
-
-        renderTradeTooltips(
-                graphics,
-                mouseX,
-                mouseY
-        );
-
-        renderBuyButtonTooltips(
-                graphics,
-                mouseX,
-                mouseY
-        );
+        super.render(graphics, mouseX, mouseY, partialTick);
+        updateBuyButtonHoverSound(mouseX, mouseY);
+        renderTradeTooltips(graphics, mouseX, mouseY);
+        renderBuyButtonTooltips(graphics, mouseX, mouseY);
+        renderDebugLayout(graphics, mouseX, mouseY);
     }
 }
