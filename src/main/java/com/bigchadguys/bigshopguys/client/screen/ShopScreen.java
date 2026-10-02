@@ -26,20 +26,22 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     private static final int TEXT_COLOR = 0x3F3F3F;
 
     private static final int ART_WIDTH = 320;
-    private static final int ART_HEIGHT = 280;
+    private static final int ART_HEIGHT = 258;
     private int artLeft;
     private int artTop;
 
     private static final int CONTENT_OFFSET_X = 72;
-    private static final int CONTENT_OFFSET_Y = 11;
+    private static final int CONTENT_OFFSET_Y = 4;
 
     private static final int VISIBLE_TRADE_ROWS = 4;
-    private static final int TRADE_ROW_HEIGHT = 24;
-    private static final int TRADE_START_Y = 62;
+    private static final int TRADE_ROW_HEIGHT = 20;
+    private static final int TRADE_START_Y = 20;
 
     private static final int BUY_BUTTON_X = 132;
     private static final int BUY_BUTTON_WIDTH = 32;
     private static final int BUY_BUTTON_HEIGHT = 16;
+
+    private static final int INVENTORY_Y = 140;
 
     private static final int SCROLLBAR_X = 166;
     private static final int SCROLLBAR_Y = 62;
@@ -73,8 +75,8 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         ShopTheme theme = getTheme();
         graphics.blitSprite(
                 theme.background(),
-                this.leftPos,
-                this.topPos,
+                artLeft,
+                artTop,
                 ART_WIDTH,
                 ART_HEIGHT
         );
@@ -118,14 +120,14 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         );
 
         // Shop ID
-        graphics.drawString(
+        /* graphics.drawString(
                 this.font,
                 "Shop ID: " + this.menu.getShopId(),
                 8,
                 28,
                 TEXT_COLOR,
                 false
-        );
+        ); */
 
         // Get all trades belonging to this shop
         var trades = getTrades();
@@ -137,24 +139,24 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         );
 
         // Trade count
-        graphics.drawString(
+        /* graphics.drawString(
                 this.font,
                 "Trades available: " + trades.size(),
                 8,
                 46,
                 TEXT_COLOR,
                 false
-        );
+        ); */
 
         int endIndex = Math.min(
                 scrollOffset + VISIBLE_TRADE_ROWS,
                 trades.size()
         );
 
+        // Trade rows
         for (int i = scrollOffset; i < endIndex; i++) {
 
             int visibleRow = i - scrollOffset;
-
 
             renderTradeRow(
                     graphics,
@@ -181,7 +183,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 this.font,
                 this.playerInventoryTitle,
                 8,
-                164,
+                INVENTORY_Y,
                 TEXT_COLOR,
                 false
         );
@@ -435,7 +437,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                     y
             );
 
-            currentX += 24;
+            currentX += 20;
 
             if (i < trade.costs().size() - 1) {
                 graphics.drawString(
@@ -685,10 +687,13 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         if (!DEBUG_LAYOUT) {
             return;
         }
+        int artMouseX = mouseX - artLeft;
+        int artMouseY = mouseY - artTop;
+        int contentMouseX = mouseX - leftPos;
+        int contentMouseY = mouseY - topPos;
 
-        int guiMouseX = mouseX - leftPos;
-        int guiMouseY = mouseY - topPos;
-
+        // Full Art
+        drawDebugBox(graphics, artLeft, artTop, ART_WIDTH, ART_HEIGHT, 0xFFFF00FF);
         // GUI bounds
         drawDebugBox(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFFFF0000);
         // Trade area
@@ -703,9 +708,16 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         drawDebugBox(graphics, leftPos + SCROLLBAR_X, topPos + SCROLLBAR_Y, SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT, 0xFFFFFF00);
 
         graphics.drawString(
-                font, "GUI: " + guiMouseX + ", " + guiMouseY,
+                font, "Art: " + artMouseX + ", " + artMouseY,
                 4,
                 4,
+                0xFFFFFFFF,
+                true);
+
+        graphics.drawString(
+                font, "Content: " + contentMouseX + ", " + contentMouseY,
+                4,
+                14,
                 0xFFFFFFFF,
                 true);
     }
