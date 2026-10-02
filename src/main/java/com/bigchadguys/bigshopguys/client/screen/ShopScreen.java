@@ -70,15 +70,13 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
     @Override
     protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        int x = this.leftPos;
-        int y = this.topPos;
         ShopTheme theme = getTheme();
         graphics.blitSprite(
                 theme.background(),
                 this.leftPos,
                 this.topPos,
-                this.imageWidth,
-                this.imageHeight
+                ART_WIDTH,
+                ART_HEIGHT
         );
     }
 
