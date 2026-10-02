@@ -16,6 +16,9 @@ public class ShopMenu extends AbstractContainerMenu {
     private final BlockPos shopPos;
     private final ResourceLocation shopId;
     private final ContainerLevelAccess access;
+    private static final int PLAYER_INV_X = 8;
+    private static final int PLAYER_INV_Y = 150;
+    private static final int HOTBAR_Y = 208;
 
     // Client
     public ShopMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
@@ -37,7 +40,7 @@ public class ShopMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
-        int inventoryStartY = 176;
+        int inventoryStartY = PLAYER_INV_Y;
 
         for(int row = 0; row < 3; ++row) {
             for(int column = 0; column < 9; ++column) {
@@ -45,22 +48,20 @@ public class ShopMenu extends AbstractContainerMenu {
                         new Slot(
                                 playerInventory,
                                 column + row * 9 + 9,
-                                8 + column * 18,
+                                PLAYER_INV_X + column * 18,
                                 inventoryStartY + row * 18
                         )
                 );
             }
         }
 
-        int hotBayY = 234;
-
         for(int column = 0; column < 9; ++column) {
             this.addSlot(
                     new Slot(
                             playerInventory,
                             column,
-                            8 + column * 18,
-                            hotBayY
+                            PLAYER_INV_X + column * 18,
+                            HOTBAR_Y
                     )
             );
         }

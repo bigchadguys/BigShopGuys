@@ -33,18 +33,20 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     private static final int CONTENT_OFFSET_X = 72;
     private static final int CONTENT_OFFSET_Y = 4;
 
+    private static final int STORE_TITLE_Y = 26;
+
     private static final int VISIBLE_TRADE_ROWS = 4;
     private static final int TRADE_ROW_HEIGHT = 20;
-    private static final int TRADE_START_Y = 20;
+    private static final int TRADE_START_Y = 40;
 
     private static final int BUY_BUTTON_X = 132;
     private static final int BUY_BUTTON_WIDTH = 32;
     private static final int BUY_BUTTON_HEIGHT = 16;
 
-    private static final int INVENTORY_Y = 140;
+    private static final int INVENTORY_TITLE_Y = 140;
 
     private static final int SCROLLBAR_X = 166;
-    private static final int SCROLLBAR_Y = 62;
+    private static final int SCROLLBAR_Y = 40;
     private static final int SCROLLBAR_WIDTH = 6;
     private static final int SCROLLBAR_HEIGHT = 88;
     private static final int SCROLLBAR_THUMB_HEIGHT = 16;
@@ -114,7 +116,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 this.font,
                 this.title,
                 8,
-                8,
+                STORE_TITLE_Y,
                 TEXT_COLOR,
                 false
         );
@@ -183,7 +185,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 this.font,
                 this.playerInventoryTitle,
                 8,
-                INVENTORY_Y,
+                INVENTORY_TITLE_Y,
                 TEXT_COLOR,
                 false
         );
