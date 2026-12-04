@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public record ShopTheme(
         ResourceLocation background,
+        ResourceLocation essentials,
         ResourceLocation buyButton,
         ResourceLocation buyButtonHovered,
         ResourceLocation buyButtonDisabled,
@@ -26,6 +27,7 @@ public record ShopTheme(
 
         return new ShopTheme(
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/background"),
+                ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/essentials"),
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/buy_button"),
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/buy_button_hovered"),
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/buy_button_disabled"),

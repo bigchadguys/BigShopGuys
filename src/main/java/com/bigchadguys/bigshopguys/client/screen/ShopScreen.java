@@ -26,32 +26,38 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     private static final int TEXT_COLOR = 0x3F3F3F;
 
     private static final int ART_WIDTH = 320;
-    private static final int ART_HEIGHT = 258;
+    private static final int ART_HEIGHT = 256;
     private int artLeft;
     private int artTop;
 
+    private static final int ESSENTIALS_WIDTH = 176;
+    private static final int ESSENTIALS_HEIGHT = 242;
+
     private static final int CONTENT_OFFSET_X = 72;
-    private static final int CONTENT_OFFSET_Y = 4;
+    private static final int CONTENT_OFFSET_Y = 8;
 
-    private static final int STORE_TITLE_Y = 26;
+    private static final int STORE_TITLE_Y = 8;
 
-    private static final int VISIBLE_TRADE_ROWS = 4;
+    private static final int VISIBLE_TRADE_ROWS = 6;
     private static final int TRADE_ROW_HEIGHT = 20;
-    private static final int TRADE_START_Y = 40;
+    private static final int TRADE_ROW_GAP = 1;
+    private static final int TRADE_ROW_STRIDE = TRADE_ROW_HEIGHT + TRADE_ROW_GAP;
+    private static final int TRADE_START_Y = 20;
+    private static final int TRADE_ITEM_ADVANCE = 20;
 
-    private static final int BUY_BUTTON_X = 132;
+    private static final int BUY_BUTTON_X = 128;
     private static final int BUY_BUTTON_WIDTH = 32;
     private static final int BUY_BUTTON_HEIGHT = 16;
 
-    private static final int INVENTORY_TITLE_Y = 140;
+    private static final int INVENTORY_TITLE_Y = 150;
 
-    private static final int SCROLLBAR_X = 166;
-    private static final int SCROLLBAR_Y = 40;
+    private static final int SCROLLBAR_X = 162;
+    private static final int SCROLLBAR_Y = 21;
     private static final int SCROLLBAR_WIDTH = 6;
-    private static final int SCROLLBAR_HEIGHT = 88;
+    private static final int SCROLLBAR_HEIGHT = 123;
     private static final int SCROLLBAR_THUMB_HEIGHT = 16;
 
-    private static final boolean DEBUG_LAYOUT = true;
+    private static final boolean DEBUG_LAYOUT = false;
 
     private int scrollOffset = 0;
     private int hoveredBuyRow = -1;
@@ -68,12 +74,16 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     public ShopScreen(ShopMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
 
-        this.imageWidth = 176;
-        this.imageHeight = 258;
+        this.imageWidth = ESSENTIALS_WIDTH;
+        this.imageHeight = ESSENTIALS_HEIGHT;
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(
+            @NotNull GuiGraphics graphics,
+            float partialTick,
+            int mouseX,
+            int mouseY) {
         ShopTheme theme = getTheme();
         graphics.blitSprite(
                 theme.background(),
@@ -81,6 +91,13 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 artTop,
                 ART_WIDTH,
                 ART_HEIGHT
+        );
+        graphics.blitSprite(
+                theme.essentials(),
+                leftPos,
+                topPos,
+                imageWidth,
+                imageHeight
         );
     }
 
@@ -165,7 +182,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                     trades.get(i).value(),
                     12,
                     TRADE_START_Y
-                            + (visibleRow * TRADE_ROW_HEIGHT)
+                            + (visibleRow * TRADE_ROW_STRIDE)
             );
 
             var trade = trades.get(i).value();
@@ -174,7 +191,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
             renderBuyButton(
                     graphics,
                     BUY_BUTTON_X,
-                    TRADE_START_Y + (visibleRow * TRADE_ROW_HEIGHT),
+                    TRADE_START_Y + (visibleRow * TRADE_ROW_STRIDE),
                     localMouseX,
                     localMouseY,
                     canAfford
@@ -213,7 +230,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
                 int buttonY =
                         TRADE_START_Y
-                                + (visibleRow * TRADE_ROW_HEIGHT);
+                                + (visibleRow * TRADE_ROW_STRIDE);
 
                 boolean clicked =
                         localMouseX >= BUY_BUTTON_X
@@ -277,7 +294,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         graphics.blitSprite(
                 buttonSprite,
                 x,
-                y,
+                y + 2,
                 BUY_BUTTON_WIDTH,
                 BUY_BUTTON_HEIGHT
         );
@@ -295,7 +312,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 this.font,
                 text,
                 textX,
-                y + 4,
+                y + 6,
                 textColor,
                 false
         );
@@ -322,7 +339,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
             int buttonY =
                     this.topPos
                             + TRADE_START_Y
-                            + (visibleRow * TRADE_ROW_HEIGHT);
+                            + (visibleRow * TRADE_ROW_STRIDE);
 
             boolean hovered =
                     mouseX >= buttonX
@@ -372,7 +389,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                     this.topPos
                             + TRADE_START_Y
                             + visibleRow
-                            * TRADE_ROW_HEIGHT;
+                            * TRADE_ROW_STRIDE;
 
             boolean hovered =
                     mouseX >= buttonX
@@ -429,14 +446,14 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
             graphics.renderItem(
                     costStack,
                     currentX,
-                    y
+                    y + 1
             );
 
             graphics.renderItemDecorations(
                     this.font,
                     costStack,
                     currentX,
-                    y
+                    y + 1
             );
 
             currentX += 20;
@@ -446,7 +463,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                         this.font,
                         "+",
                         currentX,
-                        y + 5,
+                        y + 6,
                         0xFFFFFF,
                         false
                 );
@@ -459,7 +476,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 this.font,
                 "→",
                 currentX,
-                y + 5,
+                y + 6,
                 0xFFFFFF,
                 false
         );
@@ -472,14 +489,14 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         graphics.renderItem(
                 resultStack,
                 currentX,
-                y
+                y + 1
         );
 
         graphics.renderItemDecorations(
                 this.font,
                 resultStack,
                 currentX,
-                y
+                y + 1
         );
     }
 
@@ -564,7 +581,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
             int visibleRow = i - scrollOffset;
             int rowX = this.leftPos + 12;
-            int rowY = this.topPos + TRADE_START_Y + (visibleRow * TRADE_ROW_HEIGHT);
+            int rowY = this.topPos + TRADE_START_Y + (visibleRow * TRADE_ROW_STRIDE);
 
             ItemStack hoveredStack =
                     getHoveredTradeStack(
@@ -618,8 +635,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                 return costStack;
             }
 
-            // Same movement used by renderTradeRow()
-            currentX += 24;
+            currentX += TRADE_ITEM_ADVANCE;
 
             if (i < trade.costs().size() - 1) {
                 currentX += 14;
@@ -693,16 +709,17 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         int artMouseY = mouseY - artTop;
         int contentMouseX = mouseX - leftPos;
         int contentMouseY = mouseY - topPos;
+        int tradeAreaHeight = VISIBLE_TRADE_ROWS * TRADE_ROW_HEIGHT + (VISIBLE_TRADE_ROWS - 1) * TRADE_ROW_GAP;
 
         // Full Art
         drawDebugBox(graphics, artLeft, artTop, ART_WIDTH, ART_HEIGHT, 0xFFFF00FF);
         // GUI bounds
         drawDebugBox(graphics, leftPos, topPos, imageWidth, imageHeight, 0xFFFF0000);
         // Trade area
-        drawDebugBox(graphics, leftPos, topPos + TRADE_START_Y, imageWidth, VISIBLE_TRADE_ROWS * TRADE_ROW_HEIGHT, 0xFF00FF00);
+        drawDebugBox(graphics, leftPos, topPos + TRADE_START_Y, imageWidth, tradeAreaHeight, 0xFF00FF00);
         // Trade Rows
         for (int row = 0; row < VISIBLE_TRADE_ROWS; row++) {
-            int rowY = topPos + TRADE_START_Y + row * TRADE_ROW_HEIGHT;
+            int rowY = topPos + TRADE_START_Y + row * TRADE_ROW_STRIDE;
 
             drawDebugBox(graphics, leftPos, rowY, imageWidth, TRADE_ROW_HEIGHT, 0xFF00FFFF);
         };

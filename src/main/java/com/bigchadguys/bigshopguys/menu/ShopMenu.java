@@ -17,8 +17,8 @@ public class ShopMenu extends AbstractContainerMenu {
     private final ResourceLocation shopId;
     private final ContainerLevelAccess access;
     private static final int PLAYER_INV_X = 8;
-    private static final int PLAYER_INV_Y = 150;
-    private static final int HOTBAR_Y = 208;
+    private static final int PLAYER_INV_Y = 160;
+    private static final int HOTBAR_Y = 218;
 
     // Client
     public ShopMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
