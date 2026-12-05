@@ -1,5 +1,5 @@
 {
-  "title":{
+  "title": {
     "translate": "shop.bigshopguys.test_shop"
   },
   "display": {
@@ -10,5 +10,19 @@
     "allow_bulk_purchase": true,
     "show_player_inventory": true,
     "daily_shop": true
-  }
+  },
+  "categories": [
+    {
+      "title": {
+        "text": "Food"
+      },
+      "id": "food"
+    },
+    {
+      "title": {
+        "text": "Supplies"
+      },
+      "id": "supplies"
+    }
+  ]
 }

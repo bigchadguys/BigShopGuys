@@ -24,7 +24,13 @@ public final class ShopTradeRecipeSerializer
                             .forGetter(ShopTradeRecipe::costs),
                     ItemStack.CODEC
                             .fieldOf("result")
-                            .forGetter(ShopTradeRecipe::result)
+                            .forGetter(ShopTradeRecipe::result),
+                    com.mojang.serialization.Codec.STRING
+                            .optionalFieldOf("category", "")
+                            .forGetter(ShopTradeRecipe::category),
+                    com.mojang.serialization.Codec.INT
+                            .optionalFieldOf("sort_order", 0)
+                            .forGetter(ShopTradeRecipe::sortOrder)
             ).apply(instance, ShopTradeRecipe::new));
 
     public static final StreamCodec<

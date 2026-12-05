@@ -12,5 +12,6 @@
   "result": {
     "id": "minecraft:gold_ingot",
     "count": 5
-  }
+  },
+  "category": "supplies"
 }

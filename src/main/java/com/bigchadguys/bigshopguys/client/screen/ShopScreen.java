@@ -20,6 +20,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Locale;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.bigchadguys.bigshopguys.shop.ShopCategory;
 
 public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
@@ -38,11 +46,13 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
     private static final int STORE_TITLE_Y = 8;
 
-    private static final int VISIBLE_TRADE_ROWS = 6;
+    private static final int VISIBLE_TRADE_ROWS = 4;
     private static final int TRADE_ROW_HEIGHT = 20;
     private static final int TRADE_ROW_GAP = 1;
     private static final int TRADE_ROW_STRIDE = TRADE_ROW_HEIGHT + TRADE_ROW_GAP;
-    private static final int TRADE_START_Y = 20;
+    private static final int TRADE_START_Y = 62;
+    private static final int CATEGORY_Y = 20;
+    private static final int SEARCH_Y = 41;
     private static final int TRADE_ITEM_ADVANCE = 20;
 
     private static final int BUY_BUTTON_X = 128;
@@ -52,15 +62,23 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     private static final int INVENTORY_TITLE_Y = 150;
 
     private static final int SCROLLBAR_X = 162;
-    private static final int SCROLLBAR_Y = 21;
+    private static final int SCROLLBAR_Y = TRADE_START_Y;
     private static final int SCROLLBAR_WIDTH = 6;
-    private static final int SCROLLBAR_HEIGHT = 123;
+    private static final int SCROLLBAR_HEIGHT = VISIBLE_TRADE_ROWS * TRADE_ROW_STRIDE - TRADE_ROW_GAP;
     private static final int SCROLLBAR_THUMB_HEIGHT = 16;
 
     private static final boolean DEBUG_LAYOUT = false;
 
     private int scrollOffset = 0;
     private int hoveredBuyRow = -1;
+    private EditBox searchBox;
+    private String searchQuery = "";
+    private String selectedCategory = "";
+    private int categoryPage = 0;
+    private Button previousCategoryPage;
+    private Button nextCategoryPage;
+    private final List<Button> categoryButtons = new ArrayList<>();
+    private static final int TABS_PER_PAGE = 3;
 
     @Override
     protected void init() {
@@ -69,6 +87,92 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         artTop = (height - ART_HEIGHT) / 2;
         leftPos = artLeft + CONTENT_OFFSET_X;
         topPos = artTop + CONTENT_OFFSET_Y;
+        searchBox = new EditBox(font, leftPos + 8, topPos + SEARCH_Y, 160, 18,
+                Component.translatable("gui.bigshopguys.search"));
+        searchBox.setMaxLength(128);
+        searchBox.setHint(Component.translatable("gui.bigshopguys.search"));
+        searchBox.setValue(searchQuery);
+        searchBox.setResponder(value -> {
+            searchQuery = value;
+            resetTradeScroll();
+        });
+        addRenderableWidget(searchBox);
+        categoryButtons.clear();
+        for (int i = 0; i < TABS_PER_PAGE; i++) {
+            final int slot = i;
+            categoryButtons.add(addRenderableWidget(Button.builder(Component.empty(), button -> {
+                var categories = getCategories();
+                int index = categoryPage * TABS_PER_PAGE + slot;
+                if (index < categories.size()) {
+                    selectedCategory = categories.get(index).id();
+                    resetTradeScroll();
+                    refreshCategoryButtons();
+                }
+            }).bounds(leftPos + 8 + i * 44, topPos + CATEGORY_Y, 43, 18).build()));
+        }
+        previousCategoryPage = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
+            categoryPage = Math.max(0, categoryPage - 1);
+            refreshCategoryButtons();
+        }).bounds(leftPos + 140, topPos + CATEGORY_Y, 14, 18).build());
+        nextCategoryPage = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
+            categoryPage = Math.min((getCategories().size() - 1) / TABS_PER_PAGE, categoryPage + 1);
+            refreshCategoryButtons();
+        }).bounds(leftPos + 154, topPos + CATEGORY_Y, 14, 18).build());
+        refreshCategoryButtons();
+    }
+
+    private void resetTradeScroll() {
+        scrollOffset = 0;
+        hoveredBuyRow = -1;
+    }
+
+    private List<ShopCategory> getCategories() {
+        var categories = new ArrayList<ShopCategory>();
+        categories.add(new ShopCategory("", Component.translatable("gui.bigshopguys.all")));
+        if (minecraft != null && minecraft.level != null) {
+            var definition = minecraft.level.registryAccess()
+                    .registryOrThrow(ShopRegistries.SHOP_DEFINITION_REGISTRY_KEY).get(menu.getShopId());
+            if (definition != null) {
+                for (var category : definition.categories()) {
+                    if (!category.id().isBlank() && categories.stream().noneMatch(c -> c.id().equals(category.id()))) {
+                        categories.add(category);
+                    }
+                }
+            }
+        }
+        return categories;
+    }
+
+    private void refreshCategoryButtons() {
+        var categories = getCategories();
+        categoryPage = Math.min(categoryPage, (categories.size() - 1) / TABS_PER_PAGE);
+        boolean hasMultiplePages = categories.size() > TABS_PER_PAGE;
+        previousCategoryPage.visible = hasMultiplePages;
+        nextCategoryPage.visible = hasMultiplePages;
+        previousCategoryPage.active = hasMultiplePages && categoryPage > 0;
+        nextCategoryPage.active = hasMultiplePages
+                && categoryPage < (categories.size() - 1) / TABS_PER_PAGE;
+        for (int i = 0; i < categoryButtons.size(); i++) {
+            int index = categoryPage * TABS_PER_PAGE + i;
+            Button button = categoryButtons.get(i);
+            button.visible = index < categories.size();
+            if (button.visible) {
+                var category = categories.get(index);
+                button.setMessage(Component.literal(font.plainSubstrByWidth(category.title().getString(), 35)));
+                button.setTooltip(Tooltip.create(category.title()));
+                button.active = !category.id().equals(selectedCategory);
+            }
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // Let typing (including the inventory key) reach the search field.
+        if (searchBox != null && searchBox.isFocused() && keyCode != 256) {
+            searchBox.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     public ShopScreen(ShopMenu menu, Inventory playerInventory, Component title) {
@@ -107,7 +211,8 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
             return List.of();
         }
 
-        return minecraft.level
+        String query = searchQuery.strip().toLowerCase(Locale.ROOT);
+        var trades = minecraft.level
                 .getRecipeManager()
                 .getAllRecipesFor(
                         ModShopRecipes.SHOP_TRADE_RECIPE_TYPE.get()
@@ -118,7 +223,16 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
                                 .shop()
                                 .equals(menu.getShopId())
                 )
+                .filter(holder -> selectedCategory.isEmpty() || selectedCategory.equals(holder.value().category()))
+                .filter(holder -> query.isEmpty()
+                        || holder.value().result().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)
+                        || BuiltInRegistries.ITEM.getKey(holder.value().result().getItem()).toString()
+                                .toLowerCase(Locale.ROOT).contains(query))
+                .sorted(Comparator.<RecipeHolder<ShopTradeRecipe>>comparingInt(holder -> holder.value().sortOrder())
+                        .thenComparing(holder -> holder.id().toString()))
                 .toList();
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, trades.size() - VISIBLE_TRADE_ROWS)));
+        return trades;
     }
 
     @Override
@@ -150,6 +264,11 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
 
         // Get all trades belonging to this shop
         var trades = getTrades();
+
+        if (trades.isEmpty()) {
+            graphics.drawWordWrap(font, Component.translatable("gui.bigshopguys.no_trades"),
+                    12, TRADE_START_Y + 6, 144, TEXT_COLOR);
+        }
 
         // Scroll Bar
         renderScrollbar(
@@ -542,6 +661,10 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
     }
 
     private void renderScrollbar(GuiGraphics graphics, List<RecipeHolder<ShopTradeRecipe>> trades) {
+        // This is the filtered list, so visibility follows both search and category.
+        if (trades.size() <= VISIBLE_TRADE_ROWS) {
+            return;
+        }
         ShopTheme theme = getTheme();
 
         graphics.blitSprite(
@@ -724,7 +847,9 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
             drawDebugBox(graphics, leftPos, rowY, imageWidth, TRADE_ROW_HEIGHT, 0xFF00FFFF);
         };
         // Scrollbar
-        drawDebugBox(graphics, leftPos + SCROLLBAR_X, topPos + SCROLLBAR_Y, SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT, 0xFFFFFF00);
+        if (getTrades().size() > VISIBLE_TRADE_ROWS) {
+            drawDebugBox(graphics, leftPos + SCROLLBAR_X, topPos + SCROLLBAR_Y, SCROLLBAR_WIDTH, SCROLLBAR_HEIGHT, 0xFFFFFF00);
+        }
 
         graphics.drawString(
                 font, "Art: " + artMouseX + ", " + artMouseY,
@@ -791,7 +916,7 @@ public class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         }
 
         var themeId =
-                definition.display().theme().orElseThrow();
+                definition.display().theme().orElse(ShopTheme.DEFAULT_ID);
 
         return ShopTheme.fromId(themeId);
     }

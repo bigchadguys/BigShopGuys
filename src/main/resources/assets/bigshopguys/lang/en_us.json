@@ -3,13 +3,14 @@
   "shop.bigshopguys.missing_shop_id": "This Shop has no Shop ID",
   "shop.bigshopguys.successful_trade_entry": "BigShopGuys Trade Successful",
   "shop.bigshopguys.missing_shop_definition": "Missing Shop Definition",
-
   "itemGroup.bigshopguys.shops": "Big Shop Guys",
   "shop.bigshopguys.tooltip.shopid": "Shop ID: %s",
-
   "shop.bigshopguys.food_shop": "Le Food Shop",
   "shop.bigshopguys.mineral_shop": "Ore's Galore",
   "shop.bigshopguys.taro_shop": "Cat Co",
   "shop.bigshopguys.test_shop": "Thee Shop of Wonders",
-  "shop.bigshopguys.colton_shop": "Pickles"
+  "shop.bigshopguys.colton_shop": "Pickles",
+  "gui.bigshopguys.search": "Search trades...",
+  "gui.bigshopguys.all": "All",
+  "gui.bigshopguys.no_trades": "No matching trades"
 }

@@ -15,7 +15,9 @@ import java.util.List;
 public record ShopTradeRecipe (
     ResourceLocation shop,
     List<ShopCost> costs,
-    ItemStack result
+    ItemStack result,
+    String category,
+    int sortOrder
 ) implements Recipe<ShopRecipeInput> {
     @Override
     public boolean matches(ShopRecipeInput input, Level level) {

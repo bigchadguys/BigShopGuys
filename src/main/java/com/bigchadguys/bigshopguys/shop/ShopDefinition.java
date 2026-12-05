@@ -8,7 +8,8 @@ import net.minecraft.network.chat.ComponentSerialization;
 public record ShopDefinition (
     Component title,
     ShopDisplay display,
-    ShopSettings settings
+    ShopSettings settings,
+    java.util.List<ShopCategory> categories
 ) {
     public static final Codec<ShopDefinition> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
@@ -20,6 +21,9 @@ public record ShopDefinition (
                         .forGetter(ShopDefinition::display),
                 ShopSettings.CODEC
                         .optionalFieldOf("settings", ShopSettings.DEFAULT)
-                        .forGetter(ShopDefinition::settings)
+                        .forGetter(ShopDefinition::settings),
+                ShopCategory.CODEC.listOf()
+                        .optionalFieldOf("categories", java.util.List.of())
+                        .forGetter(ShopDefinition::categories)
             ).apply(instance, ShopDefinition::new));
 }
