@@ -12,5 +12,7 @@
   "shop.bigshopguys.colton_shop": "Pickles",
   "gui.bigshopguys.search": "Search trades...",
   "gui.bigshopguys.all": "All",
-  "gui.bigshopguys.no_trades": "No matching trades"
+  "gui.bigshopguys.no_trades": "No matching trades",
+  "gui.bigshopguys.cost": "Cost",
+  "gui.bigshopguys.cannot_afford": "You cannot afford this trade"
 }

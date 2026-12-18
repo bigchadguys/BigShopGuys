@@ -1,0 +1,13 @@
+{
+  "text": "#453629",
+  "muted_text": "#786E5E",
+  "price": "#405B43",
+  "unaffordable": "#A64A39",
+  "item_count": "#FFFFFF",
+  "button_text": "#FFF4DC",
+  "button_text_disabled": "#786E5E",
+  "search_text": "#FFF4DC",
+  "search_hint": "#B6AD9D",
+  "text_shadow": false,
+  "item_count_shadow": true
+}

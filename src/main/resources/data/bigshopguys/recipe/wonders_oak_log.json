@@ -1,0 +1,18 @@
+{
+  "type": "bigshopguys:shop_trade",
+  "shop": "bigshopguys:test_shop",
+  "costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:emerald"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "minecraft:oak_log",
+    "count": 16
+  },
+  "category": "supplies",
+  "sort_order": 10
+}

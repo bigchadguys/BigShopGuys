@@ -1,0 +1,18 @@
+{
+  "type": "bigshopguys:shop_trade",
+  "shop": "bigshopguys:test_shop",
+  "costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:emerald"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "minecraft:cooked_cod",
+    "count": 6
+  },
+  "category": "food",
+  "sort_order": 10
+}

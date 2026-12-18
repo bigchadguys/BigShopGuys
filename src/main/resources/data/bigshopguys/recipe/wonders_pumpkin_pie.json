@@ -1,0 +1,18 @@
+{
+  "type": "bigshopguys:shop_trade",
+  "shop": "bigshopguys:test_shop",
+  "costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:emerald"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:pumpkin_pie",
+    "count": 4
+  },
+  "category": "food",
+  "sort_order": 10
+}

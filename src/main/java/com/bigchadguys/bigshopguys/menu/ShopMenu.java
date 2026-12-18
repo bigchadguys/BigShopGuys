@@ -1,6 +1,7 @@
 package com.bigchadguys.bigshopguys.menu;
 
 import com.bigchadguys.bigshopguys.block.ModBlocks;
+import com.bigchadguys.bigshopguys.shop.ShopLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -16,9 +17,6 @@ public class ShopMenu extends AbstractContainerMenu {
     private final BlockPos shopPos;
     private final ResourceLocation shopId;
     private final ContainerLevelAccess access;
-    private static final int PLAYER_INV_X = 8;
-    private static final int PLAYER_INV_Y = 160;
-    private static final int HOTBAR_Y = 218;
 
     // Client
     public ShopMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
@@ -40,28 +38,26 @@ public class ShopMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerInventory(Inventory playerInventory) {
-        int inventoryStartY = PLAYER_INV_Y;
-
-        for(int row = 0; row < 3; ++row) {
-            for(int column = 0; column < 9; ++column) {
+        for(int row = 0; row < ShopLayout.Inventory.ROWS; ++row) {
+            for(int column = 0; column < ShopLayout.Inventory.COLUMNS; ++column) {
                 this.addSlot(
                         new Slot(
                                 playerInventory,
-                                column + row * 9 + 9,
-                                PLAYER_INV_X + column * 18,
-                                inventoryStartY + row * 18
+                                column + row * ShopLayout.Inventory.COLUMNS + ShopLayout.Inventory.COLUMNS,
+                                ShopLayout.Inventory.slotX(column),
+                                ShopLayout.Inventory.slotY(row)
                         )
                 );
             }
         }
 
-        for(int column = 0; column < 9; ++column) {
+        for(int column = 0; column < ShopLayout.Inventory.COLUMNS; ++column) {
             this.addSlot(
                     new Slot(
                             playerInventory,
                             column,
-                            PLAYER_INV_X + column * 18,
-                            HOTBAR_Y
+                            ShopLayout.Inventory.slotX(column),
+                            ShopLayout.Inventory.hotbarY()
                     )
             );
         }

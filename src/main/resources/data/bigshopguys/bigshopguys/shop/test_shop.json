@@ -16,13 +16,15 @@
       "title": {
         "text": "Food"
       },
-      "id": "food"
+      "id": "food",
+      "icon": "minecraft:bread"
     },
     {
       "title": {
         "text": "Supplies"
       },
-      "id": "supplies"
+      "id": "supplies",
+      "icon": "minecraft:iron_pickaxe"
     }
   ]
 }

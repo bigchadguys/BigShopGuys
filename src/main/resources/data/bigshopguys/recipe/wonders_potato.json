@@ -1,0 +1,18 @@
+{
+  "type": "bigshopguys:shop_trade",
+  "shop": "bigshopguys:test_shop",
+  "costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:emerald"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "minecraft:potato",
+    "count": 8
+  },
+  "category": "food",
+  "sort_order": 10
+}

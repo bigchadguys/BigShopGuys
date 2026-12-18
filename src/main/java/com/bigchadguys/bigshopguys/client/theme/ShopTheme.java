@@ -4,6 +4,7 @@ import com.bigchadguys.bigshopguys.BigShopGuys;
 import net.minecraft.resources.ResourceLocation;
 
 public record ShopTheme(
+        ResourceLocation id,
         ResourceLocation background,
         ResourceLocation essentials,
         ResourceLocation buyButton,
@@ -26,6 +27,7 @@ public record ShopTheme(
         String basePath = "shop_themes/" + themeId.getPath();
 
         return new ShopTheme(
+                themeId,
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/background"),
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/essentials"),
                 ResourceLocation.fromNamespaceAndPath(themeId.getNamespace(), basePath + "/buy_button"),
@@ -41,6 +43,10 @@ public record ShopTheme(
 
     public static ShopTheme defaultTheme(){
         return fromId(DEFAULT_ID);
+    }
+
+    public ShopColors colors() {
+        return ShopThemeColors.get(id);
     }
 
 }
